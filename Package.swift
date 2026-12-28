@@ -1,4 +1,4 @@
-// swift-tools-version:4.2
+// swift-tools-version:6.0
 
 import PackageDescription
 
@@ -9,13 +9,15 @@ let package = Package(
             name: "Moxie",
             targets: ["Moxie"]),
     ],
-    dependencies: [],
     targets: [
         .target(
-            name: "Moxie",
-            dependencies: []),
+            name: "Moxie"),
         .testTarget(
             name: "MoxieTests",
+            dependencies: ["Moxie"]),
+        // Compiles and runs the examples in README.md and Documentation/.
+        .testTarget(
+            name: "DocumentationTests",
             dependencies: ["Moxie"]),
     ]
 )
