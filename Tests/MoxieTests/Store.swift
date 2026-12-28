@@ -18,6 +18,16 @@ enum StoreError: Error {
     case closed
 }
 
+/// The error that a failed `verify` throws. `#expect(throws:)` only returns it in Swift 6.1 or later.
+func verificationError(from verification: () throws -> Void) -> VerificationError? {
+    do {
+        try verification()
+        return nil
+    } catch {
+        return error as? VerificationError
+    }
+}
+
 protocol Store: Sendable {
     func add(_ item: String)
     func move(_ item: String, to shelf: Int)
