@@ -1,7 +1,6 @@
 # Moxie
-[![Build Status](https://travis-ci.org/DarthStrom/Moxie.svg?branch=master)](https://travis-ci.org/DarthStrom/Moxie)
+[![CI](https://github.com/DarthStrom/Moxie/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/DarthStrom/Moxie/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=flat)](https://github.com/DarthStrom/Moxie/blob/master/LICENSE)
-[![Pod](https://img.shields.io/cocoapods/v/Moxie.svg)](https://cocoapods.org/pods/Moxie)
 
 A spunky mocking library for Swift
 
