@@ -1,11 +1,11 @@
 /// Lets code that only has an `Any` find out whether it holds an optional.
 private protocol OptionalValue {
-    static var empty: Any { get }
+    static func empty<T>(as type: T.Type) -> T?
     var flattened: Any? { get }
 }
 
 extension Optional: OptionalValue {
-    fileprivate static var empty: Any { Self.none as Any }
+    fileprivate static func empty<T>(as type: T.Type) -> T? { Self.none as? T }
     fileprivate var flattened: Any? { flatMap { flatten($0) } }
 }
 
@@ -19,7 +19,8 @@ func flatten(_ value: Any?) -> Any? {
 /// `()` or `nil`, for functions that can return one of them.
 func emptyValue<T>(of type: T.Type) -> T? {
     if type == Void.self { return () as? T }
-    return (type as? any OptionalValue.Type)?.empty as? T
+    guard let optional = type as? any OptionalValue.Type else { return nil }
+    return optional.empty(as: type)
 }
 
 /// Converts a flattened value to the type that a function returns, or returns `nil` if it's the wrong type.

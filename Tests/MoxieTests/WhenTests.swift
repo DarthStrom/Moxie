@@ -66,6 +66,23 @@ import Testing
         #expect(throws: Never.self) { try store.close() }
     }
 
+    @Test func functionsCanReturnAny() throws {
+        final class MockBag: Mock {
+            let moxie = Moxie()
+
+            func find(_ index: Int) -> Any? { call(index) }
+            func load(_ index: Int) throws -> Any { try callThrowing(index) }
+        }
+        let bag = MockBag()
+
+        #expect(bag.find(1) == nil)
+        when(bag.find(1), thenReturn: "pie")
+        #expect(bag.find(1) as? String == "pie")
+
+        when(try bag.load(1), thenReturn: 5)
+        #expect(try bag.load(1) as? Int == 5)
+    }
+
     @Test func theCallInsideWhenLeavesNoTrace() {
         when(store.price(of: "pie"), thenReturn: 1, 2)
         when(store.price(of: "cake"), thenReturn: 9)
