@@ -127,6 +127,8 @@ struct SourceLocation {
 /// Runs the call written inside `when` or `verify`, to find out which mock, function, and arguments it uses.
 ///
 /// While it runs, the mock reports its call here instead of recording it.
+///
+/// It's only `@unchecked` because the values being stubbed can be of any type. The rest is constant or locked.
 final class Rehearsal: @unchecked Sendable {
 
     enum Purpose {
@@ -256,7 +258,7 @@ final class Rehearsal: @unchecked Sendable {
         let expected = invocation.parameters.enumerated().map { index, argument -> ExpectedArgument in
             if replaced.contains(index) { return .anything }
             guard let expected = ExpectedArgument(argument) else {
-                stop(Message.cannotCompare(argument as Any), at: location)
+                stop(Message.cannotCompare(argument), at: location)
             }
             return expected
         }

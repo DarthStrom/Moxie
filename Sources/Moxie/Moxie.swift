@@ -69,7 +69,7 @@ public final class Moxie: Sendable {
         allInvocations(of: function).count
     }
 
-    /// Was the function was invoked?
+    /// Was the function invoked?
     ///
     /// - Parameters:
     ///     - function: The name of the invoked function.
@@ -84,7 +84,7 @@ public final class Moxie: Sendable {
     /// - Parameters:
     ///     - forFunction: The name of the invoked function.
     ///     - invocation: The ordinal number of the invocation (1-based, default 1)
-    /// - Returns: The parameters for the invocaton in an array
+    /// - Returns: The parameters for the invocation in an array
     public func parameters(forFunction function: String, invocation: Int = 1) -> [Any?] {
         let invocations = allInvocations(of: function)
         guard invocations.indices.contains(invocation - 1) else { return [] }
@@ -142,7 +142,7 @@ public final class Moxie: Sendable {
         let value = try outcome?.result(for: invocation.parameters)
         if returnsNothing || outcome == nil {
             guard let nothing = emptyValue(of: T.self) else {
-                stop(Message.noMatchingStub(for: invocation, stubbings: stubbings(of: function)))
+                stop(Message.noMatchingStub(for: invocation, interactions: interactions(withFunction: function)))
             }
             return nothing
         }

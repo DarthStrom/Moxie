@@ -97,17 +97,17 @@ public extension Mock {
         moxie.value(forFunction: function)
     }
 
-    /// The number of invocations for the function with the parameters specified.
+    /// The number of invocations for the function.
     ///
     /// - Parameters:
     ///     - forFunction: The name of the invoked function.
     ///
-    /// - Returns: The number of invocations of the function with the parameters specified.
+    /// - Returns: The number of invocations of the function.
     func invocations(forFunction function: String) -> Int {
         moxie.invocations(forFunction: function)
     }
 
-    /// Was the function was invoked with the given parameters?
+    /// Was the function invoked?
     ///
     /// - Parameters:
     ///     - function: The name of the invoked function.
@@ -122,7 +122,7 @@ public extension Mock {
     /// - Parameters:
     ///     - forFunction: The name of the invoked function.
     ///     - invocation: The ordinal number of the invocation (1-based, default 1)
-    /// - Returns: The parameters for the invocaton in an array
+    /// - Returns: The parameters for the invocation in an array
     func parameters(forFunction function: String, invocation: Int = 1) -> [Any?] {
         moxie.parameters(forFunction: function, invocation: invocation)
     }

@@ -27,11 +27,6 @@ class StubbingTests: XCTestCase {
     }
 }
 
-struct TestStruct {
-    let num: Int
-    let name: String
-}
-
 protocol InfoHub {
     func greet() -> String
     func say(_: Int) -> String?

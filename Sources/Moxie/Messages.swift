@@ -46,12 +46,12 @@ enum Message {
 
     // MARK: - Mistakes in stubs
 
-    static func noMatchingStub(for invocation: MockInvocation, stubbings: [Stubbing]) -> String {
+    static func noMatchingStub(for invocation: MockInvocation, interactions: String) -> String {
         """
         `\(invocation.name)` was called with `\(list(invocation.parameters))`, but has no stub for that, \
         and Moxie can't make up a value to return.
 
-        \(interactions(stubbings: stubbings, invocations: []))
+        \(interactions)
         """
     }
 
@@ -107,8 +107,8 @@ enum Message {
         """
     }
 
-    static func cannotCompare(_ value: Any) -> String {
-        let type = type(of: value)
+    static func cannotCompare(_ value: Any?) -> String {
+        let type = value.map { "\(Swift.type(of: $0))" } ?? "nil"
         return """
             can't compare arguments of type `\(type)`. If it isn't `Equatable`, make it `Equatable` or use \
             `anything(placeholder:)`. If it is, its `==` belongs to another actor, so mark the type `nonisolated`.
