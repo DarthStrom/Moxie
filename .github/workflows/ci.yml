@@ -4,13 +4,17 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # GitHub often has no free macOS runner, which fails the whole run. So this job only runs when CI is started by
+  # hand, from the Actions tab or with `gh workflow run ci.yml`. Do that before each release.
   macos:
     name: macOS
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
