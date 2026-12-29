@@ -4,7 +4,7 @@ import Testing
 // Exit tests need Swift 6.2.
 #if compiler(>=6.2)
 
-private final class MockMachine: Mock {
+private final class MockMachine: Mock, Sendable {
     let moxie = Moxie()
 
     func start() -> Any { call() }
@@ -12,11 +12,19 @@ private final class MockMachine: Mock {
     func coupon(_ id: Int) -> Coupon { call(id) }
     func turn(_ first: Direction, _ second: Direction) { call(first, second) }
     func pack(_ item: Item) { call(item.name) }
+    func process(_ order: Order) -> String? { call(order) }
 
     func oldStyleGet() -> Int? { value(forFunction: "oldStyleGet") }
     func oldStyleAdd() { record(function: "oldStyleAdd") }
     func notMocked() {}
 }
+
+/// Can only be compared on the main actor, like every type in a module that uses it by default.
+private struct Order: Sendable {
+    let id: Int
+}
+
+extension Order: @MainActor Equatable {}
 
 private enum Direction { case up, down }
 
@@ -185,6 +193,17 @@ extension Direction: PlaceholderProviding {
             when(MockMachine().apply(Coupon(percent: 5)), thenReturn: ())
         }
         expect(result, printed: "can't compare arguments of type `Coupon`", "`anything(placeholder:)`", pointingHere: true)
+    }
+
+    @Test func argumentsThatCannotBeComparedOnThisActor() async {
+        let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) { @MainActor in
+            let machine = MockMachine()
+            await when(machine.process(Order(id: 1)), thenReturn: "done")
+            guard machine.process(Order(id: 1)) == "done" else { return }
+
+            _ = await Task.detached { machine.process(Order(id: 1)) }.value
+        }
+        expect(result, printed: "can't compare arguments of type `Order`", "mark the type `nonisolated`")
     }
 
     // MARK: Mistakes with anything()
