@@ -1,5 +1,5 @@
 # Moxie
-[![CI](https://github.com/DarthStrom/Moxie/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/DarthStrom/Moxie/actions/workflows/ci.yml)
+[![CI](https://github.com/DarthStrom/Moxie/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/DarthStrom/Moxie/actions/workflows/ci.yml)
 [![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FDarthStrom%2FMoxie%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/DarthStrom/Moxie)
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FDarthStrom%2FMoxie%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/DarthStrom/Moxie)
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=flat)](https://github.com/DarthStrom/Moxie/blob/master/LICENSE)
