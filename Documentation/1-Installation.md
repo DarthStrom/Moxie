@@ -1,6 +1,13 @@
 # Installation
 
-Moxie is distributed with Swift Package Manager.
+Moxie is distributed with Swift Package Manager. It needs Swift 6.0 or later, and runs on Linux and on these platforms:
+
+| Platform | Oldest version |
+| :--- | :--- |
+| macOS | 10.15 |
+| iOS | 13 |
+| tvOS | 13 |
+| watchOS | 6 |
 
 ## Xcode
 
@@ -15,7 +22,7 @@ Add Moxie to your package's dependencies, then to your test target:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/DarthStrom/Moxie.git", from: "0.2.2"),
+    .package(url: "https://github.com/DarthStrom/Moxie.git", from: "0.3.0"),
 ],
 targets: [
     .testTarget(

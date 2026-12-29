@@ -6,65 +6,77 @@ A spunky mocking library for Swift
 
 ![Moxie](moxie.jpeg)
 
+Moxie lets you stub and verify by writing the real call. It needs no macros, code generation, or function names in strings, so the compiler checks the calls in your tests.
+
 # Using Moxie
 
-Let's say you have a protocol you want to mock.
+Let's say you're testing a `Shopper`, which depends on a `Store`.
 
 ```swift
-protocol List {
-    mutating func add(_ item: String)
-    mutating func clear()
+protocol Store {
+    func price(of item: String) -> Int?
+    func order(_ item: String)
+}
 
-    func get(_ index: Int) -> String?
+struct Shopper {
+    let store: any Store
+
+    func buy(_ item: String, budget: Int) {
+        guard let price = store.price(of: item), price <= budget else { return }
+        store.order(item)
+    }
 }
 ```
 
-You can use Moxie to create a mock.
+Write a mock of the store. Each function passes its arguments to `call`.
 
 ```swift
 import Moxie
 
-struct MockList: Mock, List {
-    var moxie = Moxie()
+final class MockStore: Mock, Store {
+    let moxie = Moxie()
 
-    mutating func add(_ item: String) {
-        record(function: "add", wasCalledWith: [item])
-    }
-
-    mutating func clear() {
-        record(function: "clear")
-    }
-
-    func get(_ index: Int) -> String? {
-        return value(forFunction: "get")
-    }
+    func price(of item: String) -> Int? { call(item) }
+    func order(_ item: String) { call(item) }
 }
 ```
 
-Then you can use it in your tests.
+Then use it in your tests. `when` says what the mock returns, and `verify` checks that it was called.
 
 ```swift
-func testList() {
+import Moxie
+import Testing
 
-    var mockList = MockList()
+struct ShopperTests {
+    let store = MockStore()
 
-    // verifying invocations
-    mockList.add("one")
-    mockList.clear()
+    @Test func buysWhatFitsTheBudget() throws {
+        when(store.price(of: "pie"), thenReturn: 5)
 
-    XCTAssertTrue(mockList.invoked(function: "add"))
-    XCTAssertEqual("one", mockList.parameters(forFunction: "add")[0] as? String)
-    XCTAssertTrue(mockList.invoked(function: "clear"))
+        Shopper(store: store).buy("pie", budget: 10)
 
-    // stubbing
-    mockList.stub(function: "get", return: "first")
+        try verify(store.order("pie"))
+    }
 
-    XCTAssertEqual("first", mockList.get(0))
+    @Test func skipsWhatCostsTooMuch() throws {
+        when(store.price(of: "pie"), thenReturn: 50)
+
+        Shopper(store: store).buy("pie", budget: 10)
+
+        try verify(store.order(anything()), times: 0)
+    }
 }
 ```
 
+Moxie works the same way in XCTest, and with `async` functions, throwing functions, actors, and `@MainActor` types.
+
 # Documentation
-1. [Installation](https://github.com/DarthStrom/Moxie/blob/master/Documentation/1-Installation.md)
-2. [Creating Mocks](https://github.com/DarthStrom/Moxie/blob/master/Documentation/2-CreatingMocks.md)
-3. [Stubbing](https://github.com/DarthStrom/Moxie/blob/master/Documentation/3-Stubbing.md)
-4. [Verifying Invocations](https://github.com/DarthStrom/Moxie/blob/master/Documentation/4-VerifyingInvocations.md)
+1. [Installation](Documentation/1-Installation.md)
+2. [Creating Mocks](Documentation/2-CreatingMocks.md)
+3. [Stubbing](Documentation/3-Stubbing.md)
+4. [Verifying Invocations](Documentation/4-VerifyingInvocations.md)
+5. [Upgrading from 0.2.2](Documentation/5-UpgradingFrom0.2.2.md)
+
+# Credits
+
+Moxie's API and much of its philosophy come from [testdouble.js](https://github.com/testdouble/testdouble.js), by Test Double.

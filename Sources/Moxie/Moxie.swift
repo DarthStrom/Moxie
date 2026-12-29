@@ -130,7 +130,8 @@ public final class Moxie: Sendable {
         }
 
         let returnsNothing = T.self == Void.self
-        // In one step, so that calls on other threads can't get in between.
+        // In one step, so that calls on other threads can't get in between. This compares the arguments while holding
+        // the lock, so an `==` that calls this mock would wait forever.
         let outcome = state.withLock { state in
             state.invocations.append(invocation)
             return state.takeOutcome {
