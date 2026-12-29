@@ -1,48 +1,24 @@
 // Mirrors the example in README.md.
 
 import Moxie
-import XCTest
+import Testing
 
-private protocol List {
-    mutating func add(_ item: String)
-    mutating func clear()
+struct ShopperTests {
+    let store = MockStore()
 
-    func get(_ index: Int) -> String?
-}
+    @Test func buysWhatFitsTheBudget() throws {
+        when(store.price(of: "pie"), thenReturn: 5)
 
-private struct MockList: Mock, List {
-    var moxie = Moxie()
+        Shopper(store: store).buy("pie", budget: 10)
 
-    mutating func add(_ item: String) {
-        record(function: "add", wasCalledWith: [item])
+        try verify(store.order("pie"))
     }
 
-    mutating func clear() {
-        record(function: "clear")
-    }
+    @Test func skipsWhatCostsTooMuch() throws {
+        when(store.price(of: "pie"), thenReturn: 50)
 
-    func get(_ index: Int) -> String? {
-        return value(forFunction: "get")
-    }
-}
+        Shopper(store: store).buy("pie", budget: 10)
 
-class ReadmeExampleTests: XCTestCase {
-
-    func testList() {
-
-        var mockList = MockList()
-
-        // verifying invocations
-        mockList.add("one")
-        mockList.clear()
-
-        XCTAssertTrue(mockList.invoked(function: "add"))
-        XCTAssertEqual("one", mockList.parameters(forFunction: "add")[0] as? String)
-        XCTAssertTrue(mockList.invoked(function: "clear"))
-
-        // stubbing
-        mockList.stub(function: "get", return: "first")
-
-        XCTAssertEqual("first", mockList.get(0))
+        try verify(store.order(anything()), times: 0)
     }
 }
